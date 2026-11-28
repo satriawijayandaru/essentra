@@ -1,0 +1,28 @@
+services:
+  perfume-recipe:
+    build: .
+    container_name: perfume-recipe
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    # ---- Login credentials (single static account) ----
+    # Change these two values to whatever you want to sign in with.
+    # Plain environment variables — no user database is involved.
+    environment:
+      APP_USERNAME: "admin"
+      APP_PASSWORD: "perfume2026"
+      # Session signing key. Change it to any random string; changing it logs
+      # everyone out. (Overrides any FLASK_SECRET_KEY coming from .env.)
+      FLASK_SECRET_KEY: "change-this-to-a-long-random-string"
+      # How long a login stays valid, in hours (here: 7 days).
+      APP_SESSION_HOURS: "168"
+      # Set to "true" only when the app is served over HTTPS.
+      APP_COOKIE_SECURE: "false"
+    # Mount host ./data over /app/data so the SQLite DB (and the bundled
+    # brands.json catalog) persist on the host. The brand catalog shipped in
+    # the image is read-only seed data; if you ever drop your own brands.json
+    # here it will be used instead.
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

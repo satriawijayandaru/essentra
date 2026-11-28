@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Custom Alcohol-Base Perfume Recipe</title>
+  <style>
+    :root {
+      --bg: #1a1419;
+      --card: #2a1f25;
+      --card-2: #34272d;
+      --accent: #d4a574;
+      --accent-soft: #b8956a;
+      --text: #f0e6d8;
+      --muted: #a89888;
+      --error: #e07b7b;
+      --success: #9bc89b;
+      --danger: #d97a7a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #1a1419 0%, #2a1f25 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 0.9rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+    .topbar .who strong { color: var(--accent-soft); font-weight: 500; }
+    .logout-link {
+      color: var(--muted);
+      text-decoration: none;
+      border: 1px solid rgba(212, 165, 116, 0.25);
+      border-radius: 6px;
+      padding: 0.25rem 0.7rem;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .logout-link:hover { color: var(--accent); border-color: rgba(212, 165, 116, 0.55); }
+    h1 {
+      text-align: center;
+      color: var(--accent);
+      font-weight: 300;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.25rem;
+    }
+    .subtitle {
+      text-align: center;
+      color: var(--muted);
+      margin-bottom: 2rem;
+      font-size: 0.95rem;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      border: 1px solid rgba(212, 165, 116, 0.1);
+    }
+    .card.compact { padding: 1.25rem 1.5rem; }
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: var(--accent-soft);
+      font-size: 0.9rem;
+      letter-spacing: 0.03em;
+    }
+    input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      padding: 0.75rem;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(212, 165, 116, 0.2);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 1rem;
+      font-family: inherit;
+      margin-bottom: 0.5rem;
+      resize: vertical;
+    }
+    input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    .optional {
+      color: var(--muted);
+      font-weight: normal;
+      font-size: 0.8rem;
+      letter-spacing: 0;
+    }
+    .hint {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin: 0 0 1.25rem 0;
+      font-style: italic;
+    }
+    .save-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0.25rem 0 1rem 0;
+      color: var(--accent-soft);
+      font-size: 0.9rem;
+    }
+    .save-row input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+    }
+    .save-row.subtle { color: var(--muted); }
+    .strength-group {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem 0.75rem;
+      margin: 0.25rem 0 1rem 0;
+    }
+    .strength-option {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 0.7rem;
+      background: rgba(0,0,0,0.2);
+      border: 1px solid rgba(212, 165, 116, 0.18);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      color: var(--text);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .strength-option:hover {
+      border-color: rgba(212, 165, 116, 0.45);
+    }
+    .strength-option input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+    }
+    .strength-option .opt-label {
+      color: var(--accent-soft);
+      font-weight: 500;
+    }
+    .strength-option .opt-pct {
+      color: var(--muted);
+      font-size: 0.75rem;
+      margin-left: auto;
+    }
+    .owned-badge {
+      display: inline-block;
+      margin-left: 0.5rem;
+      padding: 0.1rem 0.5rem;
+      background: rgba(155, 200, 155, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(155, 200, 155, 0.3);
+      border-radius: 10px;
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      vertical-align: middle;
+    }
+    .note-badge {
+      display: inline-block;
+      margin-left: 0.4rem;
+      padding: 0.1rem 0.55rem;
+      border-radius: 10px;
+      font-size: 0.65rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      vertical-align: middle;
+      border: 1px solid transparent;
+    }
+    .note-badge.top {
+      background: rgba(255, 220, 150, 0.15);
+      color: #f4d28a;
+      border-color: rgba(255, 220, 150, 0.35);
+    }
+    .note-badge.mid {
+      background: rgba(220, 160, 200, 0.15);
+      color: #e3a8c9;
+      border-color: rgba(220, 160, 200, 0.35);
+    }
+    .note-badge.base {
+      background: rgba(180, 140, 100, 0.18);
+      color: #c9a074;
+      border-color: rgba(180, 140, 100, 0.4);
+    }
+    .notes-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin: 1rem 0 1.25rem 0;
+    }
+    @media (max-width: 560px) {
+      .notes-summary { grid-template-columns: 1fr; }
+    }
+    .note-card {
+      background: rgba(212, 165, 116, 0.05);
+      border: 1px solid rgba(212, 165, 116, 0.12);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+    }
+    .note-card h3 {
+      margin: 0 0 0.4rem 0;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-soft);
+      font-weight: 500;
+    }
+    .note-card h3 .pct {
+      color: var(--muted);
+      font-weight: 400;
+      margin-left: 0.4rem;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .note-card ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+    .note-card li {
+      color: var(--text);
+    }
+    .note-card li small {
+      color: var(--muted);
+      margin-left: 0.3rem;
+    }
+    .saved-badge {
+      display: inline-block;
+      margin-left: 0.5rem;
+      padding: 0.15rem 0.6rem;
+      background: rgba(212, 165, 116, 0.18);
+      color: var(--accent);
+      border: 1px solid rgba(212, 165, 116, 0.4);
+      border-radius: 10px;
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      vertical-align: middle;
+    }
+    .brand-card {
+      background: linear-gradient(135deg, rgba(212, 165, 116, 0.08), rgba(212, 165, 116, 0.03));
+      border: 1px solid rgba(212, 165, 116, 0.25);
+      border-radius: 10px;
+      padding: 1.1rem 1.25rem;
+      margin-top: 1rem;
+    }
+    .brand-card-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.85rem;
+    }
+    .brand-card-header h3 {
+      margin: 0;
+      color: var(--accent);
+      font-weight: 500;
+      font-size: 1.05rem;
+    }
+    .brand-card-header .meta {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+    .brand-notes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+    }
+    @media (max-width: 560px) {
+      .brand-notes { grid-template-columns: 1fr; }
+    }
+    .brand-notes .note-card h3 {
+      color: var(--accent-soft);
+    }
+    .brand-card .source {
+      margin-top: 0.75rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-style: italic;
+    }
+    button {
+      width: 100%;
+      padding: 0.9rem;
+      background: var(--accent);
+      color: #1a1419;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      transition: background 0.2s;
+    }
+    button:hover:not(:disabled) { background: var(--accent-soft); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.secondary {
+      background: transparent;
+      color: var(--accent-soft);
+      border: 1px solid rgba(212, 165, 116, 0.3);
+      padding: 0.5rem 0.8rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+    button.secondary:hover:not(:disabled) {
+      background: rgba(212, 165, 116, 0.08);
+      color: var(--accent);
+    }
+    button.danger {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid rgba(217, 122, 122, 0.4);
+      padding: 0.5rem 0.8rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+    button.danger:hover:not(:disabled) {
+      background: rgba(217, 122, 122, 0.1);
+    }
+    .button-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .button-row button { flex: 1; }
+    .error {
+      color: var(--error);
+      background: rgba(224, 123, 123, 0.1);
+      padding: 0.75rem;
+      border-radius: 6px;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+    }
+    .success-msg {
+      color: var(--success);
+      background: rgba(155, 200, 155, 0.1);
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+    }
+    .result { margin-top: 2rem; grid-column: 1 / -1; }
+    .recipe-name {
+      font-size: 1.5rem;
+      color: var(--accent);
+      margin: 0 0 0.5rem 0;
+      font-weight: 400;
+    }
+    .recipe-vibe {
+      color: var(--muted);
+      font-style: italic;
+      margin-bottom: 1.5rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.75rem 0.5rem;
+      border-bottom: 1px solid rgba(212, 165, 116, 0.15);
+    }
+    th {
+      color: var(--accent-soft);
+      font-weight: 500;
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .summary {
+      background: rgba(212, 165, 116, 0.08);
+      padding: 1rem;
+      border-radius: 6px;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .summary strong { color: var(--text); }
+    .loading {
+      text-align: center;
+      color: var(--muted);
+      padding: 2rem;
+    }
+    .blend-card { margin-top: 1.25rem; }
+    .blend-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .blend-header h3 {
+      margin: 0;
+      color: var(--accent);
+      font-size: 1.1rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+    }
+    .blend-header .blend-meta {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .saved-list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .saved-list-header h2 {
+      color: var(--accent);
+      font-weight: 400;
+      font-size: 1.1rem;
+      letter-spacing: 0.05em;
+      margin: 0;
+      text-transform: uppercase;
+    }
+    .saved-list {
+      max-height: 480px;
+      overflow-y: auto;
+      padding-right: 0.25rem;
+    }
+    .saved-item {
+      background: var(--card-2);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.6rem;
+      border: 1px solid rgba(212, 165, 116, 0.08);
+    }
+    .saved-item .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+    .saved-item-name {
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 0.2rem;
+    }
+    .saved-item-meta {
+      color: var(--muted);
+      font-size: 0.8rem;
+      line-height: 1.4;
+    }
+    .saved-item-actions {
+      display: flex;
+      gap: 0.4rem;
+      margin-top: 0.6rem;
+    }
+    .saved-item-actions button {
+      flex: 1;
+      padding: 0.4rem 0.5rem;
+      font-size: 0.8rem;
+    }
+    .empty-state {
+      color: var(--muted);
+      text-align: center;
+      padding: 2rem 1rem;
+      font-style: italic;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <span class="who">Signed in as <strong>{{ session.get('user', '') }}</strong></span>
+      <a class="logout-link" href="{{ url_for('logout') }}">Sign out</a>
+    </div>
+    <h1>PERFUME RECIPE</h1>
+    <p class="subtitle">Alcohol-base blend · describe a scent, a mood, or a brand reference</p>
+    <div class="layout">
+      <div class="card">
+        <form id="recipe-form">
+          <label for="scent_input">Scent inspiration</label>
+          <input type="text" id="scent_input" name="scent_input"
+                 placeholder="e.g. cozy autumn evening, fresh linen, Tom Ford Oud Wood"
+                 required>
+
+          <label for="total_ml">Total bottle volume (ml)</label>
+          <input type="number" id="total_ml" name="total_ml"
+                 value="30" min="1" max="1000" step="1" required>
+
+          <label for="available_oils">
+            Oils you already own <span class="optional">(optional)</span>
+          </label>
+          <textarea id="available_oils" name="available_oils" rows="2"
+                    placeholder="Comma-separated, e.g. lavender, bergamot, sandalwood"></textarea>
+          <p class="hint">These will be required ingredients in the recipe. Leave blank to let the AI pick freely.</p>
+
+          <label>Perfume strengths <span class="optional">(pick one or more)</span></label>
+          <div class="strength-group" id="strength-group">
+            <label class="strength-option">
+              <input type="checkbox" name="blend_keys" value="edc">
+              <span class="opt-label">Eau de Cologne</span>
+              <span class="opt-pct">5%</span>
+            </label>
+            <label class="strength-option">
+              <input type="checkbox" name="blend_keys" value="edt">
+              <span class="opt-label">Eau de Toilette</span>
+              <span class="opt-pct">10%</span>
+            </label>
+            <label class="strength-option">
+              <input type="checkbox" name="blend_keys" value="edp" checked>
+              <span class="opt-label">Eau de Parfum</span>
+              <span class="opt-pct">20%</span>
+            </label>
+            <label class="strength-option">
+              <input type="checkbox" name="blend_keys" value="parfum">
+              <span class="opt-label">Parfum / Extrait</span>
+              <span class="opt-pct">30%</span>
+            </label>
+          </div>
+          <p class="hint">The same ingredient ratios are reused at every strength — only the split between concentrate and perfumer's alcohol changes. If you pick none, we'll default to Eau de Parfum.</p>
+
+          <label class="save-row subtle" id="only-owned-row" title="When on, the AI can only use oils you listed above">
+            <input type="checkbox" id="use_only_owned" name="use_only_owned">
+            Only use oils I already own
+          </label>
+
+          <label class="save-row">
+            <input type="checkbox" id="save" name="save" checked>
+            Save this recipe to my list
+          </label>
+
+          <button type="submit" id="submit-btn">Generate Recipe</button>
+          <div id="error" class="error" style="display:none"></div>
+          <p class="hint" style="margin-top:1rem;">Each result returns four alcohol-base variants at standard strengths: Eau de Cologne (5%), Eau de Toilette (10%), Eau de Parfum (20%), and Parfum/Extrait (30%). The same ingredient ratios work at every strength — only the split between concentrate and perfumer's alcohol changes.</p>
+        </form>
+
+        <div id="brand-card-container" style="display:none"></div>
+      </div>
+
+      <div class="card compact">
+        <div class="saved-list-header">
+          <h2>Community recipes</h2>
+          <button type="button" class="secondary" id="refresh-btn" title="Refresh">Refresh</button>
+        </div>
+        <div id="saved-list" class="saved-list">
+          <div class="empty-state">Loading...</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="result" class="result" style="display:none"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById('recipe-form');
+    const errorBox = document.getElementById('error');
+    const resultBox = document.getElementById('result');
+    const submitBtn = document.getElementById('submit-btn');
+    const savedList = document.getElementById('saved-list');
+    const refreshBtn = document.getElementById('refresh-btn');
+    const saveCheckbox = document.getElementById('save');
+    const useOnlyOwned = document.getElementById('use_only_owned');
+    const availableOilsInput = document.getElementById('available_oils');
+    const scentInput = document.getElementById('scent_input');
+    const brandCardContainer = document.getElementById('brand-card-container');
+
+    let currentLoadedId = null;
+    let brandLookupSeq = 0;
+    let brandLookupTimer = null;
+
+    // If the user clears the oils field, disable the "only use my oils" toggle
+    // so they don't accidentally send a request with no constraints + no inputs.
+    function syncOnlyOwnedState() {
+      const hasOils = availableOilsInput.value.trim().length > 0;
+      useOnlyOwned.disabled = !hasOils;
+      if (!hasOils) useOnlyOwned.checked = false;
+    }
+    availableOilsInput.addEventListener('input', syncOnlyOwnedState);
+    syncOnlyOwnedState();
+
+    // Debounced brand lookup as the user types in the scent field. If we
+    // find a known brand, show its official notes so the user can sanity-check
+    // the AI's interpretation.
+    function scheduleBrandLookup() {
+      if (brandLookupTimer) clearTimeout(brandLookupTimer);
+      const q = scentInput.value.trim();
+      if (q.length < 3) {
+        brandCardContainer.style.display = 'none';
+        brandCardContainer.innerHTML = '';
+        return;
+      }
+      brandLookupTimer = setTimeout(() => fetchBrandMatches(q), 300);
+    }
+    scentInput.addEventListener('input', scheduleBrandLookup);
+
+    async function fetchBrandMatches(query) {
+      const seq = ++brandLookupSeq;
+      try {
+        const resp = await fetch(
+          '/api/brands?q=' + encodeURIComponent(query),
+          { credentials: 'same-origin' }
+        );
+        if (!resp.ok) return;
+        const data = await resp.json();
+        // Drop the response if a newer lookup has started since.
+        if (seq !== brandLookupSeq) return;
+        renderBrandCard(data.brands || [], query);
+      } catch (_) {
+        // Silent failure: brand card is a nice-to-have, not blocking.
+      }
+    }
+
+    function renderBrandCard(brands, query) {
+      if (!brands.length) {
+        brandCardContainer.style.display = 'none';
+        brandCardContainer.innerHTML = '';
+        return;
+      }
+      // Render each match as its own card; collapse to the first one if many
+      // are returned (the user usually wants the top match).
+      const shown = brands.slice(0, 3);
+      brandCardContainer.innerHTML = shown.map(b => {
+        const meta = [];
+        if (b.year) meta.push(String(b.year));
+        if (b.perfumer) meta.push('by ' + escapeHtml(b.perfumer));
+        return `
+          <div class="brand-card">
+            <div class="brand-card-header">
+              <h3>${escapeHtml(b.brand)} — ${escapeHtml(b.name)}</h3>
+              <div class="meta">${meta.map(escapeHtml).join(' &middot; ')}</div>
+            </div>
+            <div class="brand-notes">
+              <div class="note-card">
+                <h3>Top notes</h3>
+                <ul>${(b.top_notes || []).map(n => '<li>' + escapeHtml(n) + '</li>').join('')}</ul>
+              </div>
+              <div class="note-card">
+                <h3>Heart notes</h3>
+                <ul>${(b.mid_notes || []).map(n => '<li>' + escapeHtml(n) + '</li>').join('')}</ul>
+              </div>
+              <div class="note-card">
+                <h3>Base notes</h3>
+                <ul>${(b.base_notes || []).map(n => '<li>' + escapeHtml(n) + '</li>').join('')}</ul>
+              </div>
+            </div>
+            <div class="source">Official notes shown so you can compare them with the AI's interpretation.</div>
+          </div>
+        `;
+      }).join('');
+      brandCardContainer.style.display = 'block';
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorBox.style.display = 'none';
+      resultBox.style.display = 'none';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Blending...';
+      resultBox.innerHTML = '<div class="loading">Crafting your blend...</div>';
+      resultBox.style.display = 'block';
+
+      const scent_input = document.getElementById('scent_input').value;
+      const total_ml = parseFloat(document.getElementById('total_ml').value);
+      const available_oils = availableOilsInput.value;
+      const save = saveCheckbox.checked;
+      const use_only_owned = useOnlyOwned.checked;
+      // Collect checked strength boxes. Default to ["edp"] if user picks none.
+      const blendKeys = Array.from(
+        document.querySelectorAll('input[name="blend_keys"]:checked')
+      ).map(el => el.value);
+      const effectiveBlendKeys = blendKeys.length > 0 ? blendKeys : ['edp'];
+
+      try {
+        const resp = await fetch('/api/recipe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            scent_input, total_ml, available_oils, save, use_only_owned,
+            blend_keys: effectiveBlendKeys,
+          }),
+          credentials: 'same-origin',
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          throw new Error(data.error || 'Request failed');
+        }
+        currentLoadedId = data.id || null;
+        renderRecipe(data);
+        // Re-run the brand lookup so the official notes card stays anchored
+        // to the just-submitted scent input (the debounced lookup would
+        // otherwise have already fired before the AI finished).
+        if (scent_input && scent_input.trim().length >= 3) {
+          fetchBrandMatches(scent_input.trim());
+        }
+        if (save) {
+          loadSavedList();
+        }
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.style.display = 'block';
+        resultBox.style.display = 'none';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Generate Recipe';
+      }
+    });
+
+    function renderRecipe(recipe) {
+      const noteOrder = [
+        { key: 'top', label: 'Top notes' },
+        { key: 'mid', label: 'Heart notes' },
+        { key: 'base', label: 'Base notes' },
+      ];
+      // Build per-note groups. Anything without a note lands in an "ungrouped"
+      // bucket at the end so it never gets lost.
+      const groups = { top: [], mid: [], base: [], ungrouped: [] };
+      for (const ing of recipe.ingredients) {
+        const key = (ing.note && groups[ing.note] !== undefined) ? ing.note : 'ungrouped';
+        groups[key].push(ing);
+      }
+      const noteSections = noteOrder
+        .filter(g => groups[g.key].length > 0)
+        .map(g => renderNoteSection(g.label, groups[g.key]))
+        .join('');
+      const ungroupedSection = groups.ungrouped.length > 0
+        ? renderNoteSection('Other ingredients', groups.ungrouped)
+        : '';
+
+      // Render the four standard strength variants. Each one is a card that
+      // shows the alcohol ml and per-ingredient ml at that concentration.
+      const blends = recipe.blends || [];
+      const blendCards = blends.map(b => renderBlendCard(recipe, b)).join('');
+
+      const savedHtml = recipe.id
+        ? '<span class="saved-badge">saved</span>'
+        : '';
+
+      resultBox.innerHTML = `
+        <div class="card">
+          <h2 class="recipe-name">${escapeHtml(recipe.name || 'Custom Blend')}${savedHtml}</h2>
+          <p class="recipe-vibe">${escapeHtml(recipe.vibe || '')}</p>
+          ${noteSections}${ungroupedSection}
+          <div class="summary">
+            <div><strong>Total bottle volume:</strong> ${recipe.total_ml} ml</div>
+            <div><strong>Base:</strong> ${escapeHtml(recipe.alcohol_base || "perfumer's alcohol (ethanol)")}</div>
+          </div>
+        </div>
+        ${blendCards}
+      `;
+      resultBox.style.display = 'block';
+    }
+
+    function renderBlendCard(recipe, blend) {
+      const pct = (blend.fragrance_percent * 100).toFixed(0);
+      const alcPct = (blend.alcohol_percent * 100).toFixed(0);
+      const rows = recipe.ingredients.map(ing => {
+        const ml = (ing.volumes && ing.volumes[blend.key] != null)
+          ? ing.volumes[blend.key].toFixed(3)
+          : '0.000';
+        return `
+          <tr>
+            <td>${escapeHtml(ing.name)}${ing.owned ? '<span class="owned-badge">in stash</span>' : ''}</td>
+            <td class="num">${ing.ratio_percent.toFixed(1)}%</td>
+            <td class="num">${ml} ml</td>
+          </tr>
+        `;
+      }).join('');
+      return `
+        <div class="card blend-card">
+          <div class="blend-header">
+            <h3>${escapeHtml(blend.label)}</h3>
+            <div class="blend-meta">${pct}% concentrate · ${alcPct}% perfumer's alcohol</div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Fragrance Oil</th>
+                <th class="num">Ratio</th>
+                <th class="num">Volume</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <div class="summary" style="margin-top:1rem;">
+            <div><strong>Fragrance concentrate:</strong> ${blend.fragrance_total_ml.toFixed(3)} ml</div>
+            <div><strong>Perfumer's alcohol:</strong> ${blend.alcohol_ml.toFixed(3)} ml</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderNoteSection(label, ingredients) {
+      const totalPct = ingredients.reduce((s, i) => s + (i.ratio_percent || 0), 0);
+      const rows = ingredients.map(ing => `
+        <tr>
+          <td>${escapeHtml(ing.name)}${ing.owned ? '<span class="owned-badge">in stash</span>' : ''}</td>
+          <td class="num">${ing.ratio_percent.toFixed(1)}%</td>
+        </tr>
+      `).join('');
+      return `
+        <div class="notes-summary" style="grid-template-columns: 1fr;">
+          <div class="note-card">
+            <h3>${escapeHtml(label)} <span class="pct">${totalPct.toFixed(0)}% of concentrate</span></h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Fragrance Oil</th>
+                  <th class="num">Ratio</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    async function loadSavedList() {
+      try {
+        const resp = await fetch('/api/recipes', { credentials: 'same-origin' });
+        if (!resp.ok) {
+          const data = await resp.json().catch(() => ({}));
+          throw new Error(data.error || 'Could not load saved recipes');
+        }
+        const data = await resp.json();
+        renderSavedList(data.recipes || []);
+      } catch (err) {
+        savedList.innerHTML = `<div class="empty-state">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function renderSavedList(recipes) {
+      if (!recipes.length) {
+        savedList.innerHTML = '<div class="empty-state">No saved recipes yet. Check "Save this recipe" when generating.</div>';
+        return;
+      }
+      savedList.innerHTML = recipes.map(r => {
+        const oils = (r.available_oils || []).join(', ');
+        const date = formatDate(r.created_at);
+        const meta = [
+          `${r.total_ml} ml`,
+          date,
+          oils ? `oils: ${escapeHtml(oils)}` : null,
+        ].filter(Boolean).join(' &middot; ');
+        return `
+          <div class="saved-item" data-id="${r.id}">
+            <div class="saved-item-name">${escapeHtml(r.name)}</div>
+            <div class="saved-item-meta">${meta}</div>
+            <div class="saved-item-actions">
+              <button class="secondary" data-action="load" data-id="${r.id}">Load</button>
+              <button class="danger" data-action="delete" data-id="${r.id}">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    savedList.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const id = btn.getAttribute('data-id');
+      if (btn.getAttribute('data-action') === 'load') {
+        await loadRecipe(parseInt(id, 10));
+      } else if (btn.getAttribute('data-action') === 'delete') {
+        await deleteRecipe(parseInt(id, 10));
+      }
+    });
+
+    refreshBtn.addEventListener('click', loadSavedList);
+
+    async function loadRecipe(id) {
+      try {
+        const resp = await fetch(`/api/recipes/${id}`, { credentials: 'same-origin' });
+        if (!resp.ok) {
+          const data = await resp.json().catch(() => ({}));
+          throw new Error(data.error || 'Could not load recipe');
+        }
+        const data = await resp.json();
+        // Fill the form for context, then render the result.
+        document.getElementById('scent_input').value = data.scent_input || '';
+        document.getElementById('total_ml').value = data.total_ml || 30;
+        availableOilsInput.value = (data.available_oils || []).join(', ');
+        // Restore the "only use my oils" toggle from the saved recipe.
+        useOnlyOwned.checked = !!data.use_only_owned;
+        syncOnlyOwnedState();
+        const recipe_payload = data.recipe || {};
+        recipe_payload.id = data.id;
+        recipe_payload.total_ml = data.total_ml;
+        currentLoadedId = data.id;
+        renderRecipe(recipe_payload);
+        // Re-trigger brand lookup so the official notes card repopulates
+        // for the loaded recipe's scent input.
+        if (data.scent_input && data.scent_input.trim().length >= 3) {
+          fetchBrandMatches(data.scent_input.trim());
+        } else {
+          brandCardContainer.style.display = 'none';
+          brandCardContainer.innerHTML = '';
+        }
+        // Smooth-scroll to the result.
+        resultBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.style.display = 'block';
+      }
+    }
+
+    async function deleteRecipe(id) {
+      if (!confirm('Delete this saved recipe?')) return;
+      try {
+        const resp = await fetch(`/api/recipes/${id}`, {
+          method: 'DELETE',
+          credentials: 'same-origin',
+        });
+        if (!resp.ok) {
+          const data = await resp.json().catch(() => ({}));
+          throw new Error(data.error || 'Could not delete recipe');
+        }
+        await loadSavedList();
+        if (currentLoadedId === id) {
+          currentLoadedId = null;
+        }
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function formatDate(epochSeconds) {
+      if (!epochSeconds) return '';
+      const d = new Date(epochSeconds * 1000);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${y}-${m}-${day} ${hh}:${mm}`;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    // Initial load of the saved-recipes panel.
+    loadSavedList();
+  </script>
+</body>
+</html>
