@@ -3,7 +3,7 @@ __pycache__/
 .venv/
 venv/
 .env
-.env.*
+.env.bak*
 .DS_Store
 data/
 .tmp*
